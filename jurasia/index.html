@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<title>PLANETRIP ジュラシア行きチケット</title>
+<meta name="claude:search" content="宇宙旅行チケット「PLANETRIP」JURASIA行き。星空と線路の背景に恐竜とジャングルのチケットが浮かび、ミシン目の光る矢印を右へスライドすると半券がちぎれて落ち、「冒険心が騒ぐ星、ジュラシアへようこそ！」の案内画面、ドラッグとピンチで動かせる恐竜の島のマップへ進む。ピンを押すとサファリ・鉱山・グランピングの詳細が下から出てくる、スマホ向けのインタラクティブ演出。">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<!-- 1. チケット画面 -->
+<main id="ticket-screen">
+  <div id="stage"><div id="wrap">
+    <div class="layer"><div class="ticket" id="top" role="img" aria-label="PLANETRIP ぷらっと星タビ！のチケット。EARTH発、JURASIA行き"></div></div>
+    <div class="layer" id="fly"><div class="layer" id="hinge"><div class="ticket" id="stub"></div></div></div>
+    <svg id="dash" viewBox="0 0 311 716" aria-hidden="true"><path id="dash-line" fill="none" stroke="#2b2a26" stroke-width="1.6"/></svg>
+    <div id="handle" role="slider" tabindex="0" aria-label="右へスライドしてちぎる" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg>
+    </div>
+  </div></div>
+</main>
+
+<!-- 2. ようこそ画面 -->
+<section id="welcome" inert>
+  <div id="welcome-inner">
+    <h1><img id="welcome-title" src="img/title-welcome.png" alt="冒険心が騒ぐ星、ジュラシアへようこそ！"></h1>
+    <p id="welcome-text">足跡の形をした巨大な湖がシンボルの、<br>未開拓の惑星、ジュラシア。<br>大迫力の恐竜との遭遇や、未知の鉱石の採掘、<br>雄大な自然の中でのグランピングなど、<br>冒険心をくすぐる体験が盛りだくさん！<br><br>ここからは自由行動です！！<br>マップを片手に、ジュラシアでの<br>特別なひとときをお楽しみください！</p>
+    <button id="map-button" type="button"><img src="img/btn-map.png" alt="マップを開く" draggable="false"></button>
+  </div>
+</section>
+
+<!-- 3. マップ画面（data-x / data-y はマップ画像 1024×1024 上の位置） -->
+<section id="map" aria-label="ジュラシアのマップ" inert>
+  <img id="map-image" src="img/map.jpg" alt="ジュラシアの島のマップ" draggable="false">
+  <img class="marker here" data-x="402.9" data-y="759.9" src="img/here.png" alt="現在地" draggable="false">
+  <img class="marker pin" data-x="269.9" data-y="281.9" data-spot="dino" role="button" tabindex="0" src="img/pin-dino.png" alt="ジュラシックサファリの詳細を開く" draggable="false">
+  <img class="marker pin" data-x="515.9" data-y="436.9" data-spot="mine" role="button" tabindex="0" src="img/pin-mine.png" alt="クリスタル鉱山の詳細を開く" draggable="false">
+  <img class="marker pin" data-x="438.9" data-y="717.9" data-spot="camp" role="button" tabindex="0" src="img/pin-camp.png" alt="ジュラグランピングの詳細を開く" draggable="false">
+  <div id="map-haze"></div>
+  <img id="weather" src="img/weather.png" alt="JURASIA 天気 SUNNY 気温 18°C" draggable="false">
+  <img id="compass" src="img/compass.png" alt="コンパス" draggable="false">
+</section>
+
+<!-- 4. ピンの詳細画面（下から出てくる） -->
+<section id="detail" role="dialog" aria-label="スポットの詳細" inert>
+  <div id="detail-back"></div>
+  <div id="sheet">
+    <div id="sheet-body">
+      <img class="spot" data-spot="dino" src="img/detail-dino.webp" width="804" height="2390" alt="ジュラシックサファリ。評価4.6。営業時間 9:00〜18:00、所要時間 約120分、料金 ¥4,800。" draggable="false" hidden>
+      <img class="spot" data-spot="mine" src="img/detail-mine.webp" width="804" height="2390" alt="クリスタル鉱山。評価4.0。営業時間 10:00〜17:00、所要時間 約90分、料金 ¥3,500。" draggable="false" hidden>
+      <img class="spot" data-spot="camp" src="img/detail-camp.webp" width="804" height="2390" alt="ジュラグランピング。評価4.5。24時間営業、所要時間 1泊〜、料金 ¥18,000。" draggable="false" hidden>
+      <div id="sheet-handle"></div>
+      <button id="sheet-close" type="button" aria-label="閉じる"></button>
+    </div>
+  </div>
+</section>
+
+<script src="js/main.js"></script>
+</body>
+</html>

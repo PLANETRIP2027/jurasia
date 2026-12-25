@@ -1,0 +1,433 @@
+// =====================================================
+// PLANETRIP ジュラシア行き
+// コンパイル: sass scss/style.scss css/style.css
+// =====================================================
+
+// ---------- 変数 ----------
+$bg: #0f2c4c;            // 全体の背景色
+$arrow: #1d5fae;         // 矢印の色
+$map-bg: #123a56;        // マップの外側の色
+$sheet-bottom: #500e78;  // 詳細画面の下の余白の色
+$screen-max: 430px;      // 画面の最大幅（スマホ幅）
+
+$ticket-w: 311px;        // チケットの表示サイズ
+$ticket-h: 716px;
+$tear-y: 467px;          // ミシン目の高さ
+
+$design-w: 402px;        // ようこそ画面のデザインサイズ
+$design-h: 874px;
+
+$glow-1: rgba(255, 255, 255, .8);
+$glow-2: rgba(120, 190, 255, .55);
+
+// ---------- ミックスイン ----------
+// 画面いっぱいに重ねるパネル（スマホ幅で中央寄せ）
+@mixin panel {
+  position: fixed;
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  width: 100%;
+  max-width: $screen-max;
+  transform: translateX(-50%);
+  overflow: hidden;
+}
+
+// 長押し・選択・ドラッグを止める
+@mixin no-select {
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+// フォーカス枠
+@mixin focus-ring($color: #fff, $offset: 3px, $radius: 0) {
+  &:focus-visible {
+    outline: 2px solid $color;
+    outline-offset: $offset;
+    @if $radius != 0 { border-radius: $radius; }
+  }
+}
+
+// ---------- 全体 ----------
+* { box-sizing: border-box; }
+
+html,
+body {
+  height: 100%;
+  margin: 0;
+  background: $bg;
+  overflow: hidden;
+  overscroll-behavior: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+// =====================================================
+// 1. チケット画面
+// =====================================================
+#ticket-screen {
+  position: relative;
+  width: 100%;
+  max-width: $screen-max;
+  height: 100vh;
+  height: 100dvh;
+  margin: 0 auto;
+  padding: env(safe-area-inset-top, 0px) 0 env(safe-area-inset-bottom, 0px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  background: $bg url(../img/bg.jpg) center / cover no-repeat;
+  touch-action: none;
+  @include no-select;
+}
+
+#stage {
+  position: relative;
+  top: -1%;
+  flex: none;
+}
+
+#wrap {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: $ticket-w;
+  height: $ticket-h;
+  transform-origin: top left;
+}
+
+.layer {
+  position: absolute;
+  inset: 0;
+}
+
+.ticket {
+  position: absolute;
+  inset: 0;
+  background: url(../img/ticket.webp) 0 0 / #{$ticket-w} 715px no-repeat;
+}
+
+#hinge { transform-origin: 294px $tear-y; }  // 半券が傾く支点
+#fly { transform-origin: 155px 590px; }     // 落ちるときの回転の中心
+
+#dash {
+  position: absolute;
+  inset: 0;
+  width: $ticket-w;
+  height: $ticket-h;
+  pointer-events: none;
+}
+
+// 光る矢印
+#handle {
+  position: absolute;
+  top: $tear-y;
+  left: 16px;
+  width: 40px;
+  height: 40px;
+  margin: -20px 0 0 -20px;
+  border-radius: 50%;
+  background: #fff;
+  display: grid;
+  place-items: center;
+  cursor: grab;
+  touch-action: none;
+  box-shadow: 0 0 12px 4px $glow-1, 0 0 28px 8px $glow-2;
+  animation: glow 1.8s ease-in-out infinite;
+  transition: opacity .3s;
+
+  // 指で押しやすいように当たり判定だけ広げる
+  &::before {
+    content: "";
+    position: absolute;
+    inset: -12px;
+    border-radius: 50%;
+  }
+
+  &:focus-visible {
+    outline: 3px solid $arrow;
+    outline-offset: 3px;
+  }
+
+  &.drag {
+    cursor: grabbing;
+    animation: none;
+  }
+
+  &.off {
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  svg {
+    width: 20px;
+    height: 20px;
+    fill: none;
+    stroke: $arrow;
+    stroke-width: 2.6;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+}
+
+@keyframes glow {
+  50% {
+    box-shadow: 0 0 18px 7px rgba(255, 255, 255, .95), 0 0 36px 12px rgba(120, 190, 255, .7);
+  }
+}
+
+// =====================================================
+// 2. ようこそ画面
+// =====================================================
+#welcome {
+  @include panel;
+  background: $bg url(../img/bg-welcome.jpg) center bottom / cover no-repeat;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity .8s;
+
+  &.on {
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  h1 { margin: 0; }
+}
+
+// 402×874 のデザインを画面に合わせて拡大・縮小（--k は JS で設定）
+#welcome-inner {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: $design-w;
+  height: $design-h;
+  transform: translate(-50%, -50%) scale(var(--k, 1));
+}
+
+#welcome-title {
+  position: absolute;
+  left: 48px;
+  top: 112px;
+  width: 306px;
+  height: auto;
+}
+
+#welcome-text {
+  position: absolute;
+  left: 0;
+  top: 299px;
+  width: $design-w;
+  margin: 0;
+  text-align: center;
+  font: 600 14px/245% "Noto Sans JP", "Noto Sans", "Hiragino Sans", sans-serif;
+  color: #fff;
+}
+
+#map-button {
+  position: absolute;
+  left: 76px;
+  top: 654px;
+  width: 250px;
+  height: 60px;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: filter .35s ease-out;
+
+  img {
+    display: block;
+    width: 100%;
+    height: auto;
+    pointer-events: none;
+  }
+
+  @include focus-ring(#fff, 4px, 999px);
+
+  // 押すと光る
+  &.lit {
+    transition: filter .08s;
+    filter: brightness(1.3)
+      drop-shadow(0 0 8px rgba(190, 225, 255, .95))
+      drop-shadow(0 0 22px rgba(120, 190, 255, .85));
+  }
+}
+
+// =====================================================
+// 3. マップ画面
+// =====================================================
+#map {
+  @include panel;
+  background: $map-bg;
+  touch-action: none;
+  @include no-select;
+  -webkit-touch-callout: none;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity .6s;
+
+  &.on {
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  img {
+    max-width: none;
+    pointer-events: none;
+  }
+}
+
+#map-image {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 1024px;
+  height: 1024px;
+  transform-origin: 0 0;
+}
+
+// ピン・現在地（位置は JS で設定）
+.marker {
+  position: absolute;
+  left: 0;
+  top: 0;
+}
+
+.pin {
+  @include focus-ring(#fff, 3px, 12px);
+}
+
+// 画面上部のぼかし
+#map-haze {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 160px;
+  background: linear-gradient(rgba(255, 255, 255, .2), rgba(255, 255, 255, 0));
+  -webkit-backdrop-filter: blur(3px);
+  backdrop-filter: blur(3px);
+  -webkit-mask-image: linear-gradient(#000 35%, transparent);
+  mask-image: linear-gradient(#000 35%, transparent);
+  pointer-events: none;
+}
+
+#weather {
+  position: absolute;
+  left: 50%;
+  top: max(63px, calc(env(safe-area-inset-top, 0px) + 8px));
+  width: min(352px, calc(100% - 50px));
+  height: auto;
+  transform: translateX(-50%);
+}
+
+#compass {
+  position: absolute;
+  right: 22px;
+  bottom: 54px;
+  width: 46px;
+  height: 46px;
+}
+
+// =====================================================
+// 4. ピンの詳細画面
+// =====================================================
+#detail {
+  @include panel;
+  pointer-events: none;
+  visibility: hidden;
+  transition: visibility .5s;
+
+  &.on {
+    pointer-events: auto;
+    visibility: visible;
+
+    #detail-back { opacity: 1; }
+    #sheet { transform: none; }
+  }
+
+  // 引っぱっている間はアニメーションを止める
+  &.drag {
+    #sheet,
+    #detail-back { transition: none; }
+  }
+}
+
+#detail-back {
+  position: absolute;
+  inset: 0;
+  background: rgba(2, 8, 24, .55);
+  opacity: 0;
+  transition: opacity .4s;
+}
+
+#sheet {
+  position: absolute;
+  inset: 0;
+  padding-top: env(safe-area-inset-top, 0px);
+  transform: translateY(105%);
+  transition: transform .5s cubic-bezier(.2, .85, .25, 1);
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  touch-action: pan-y;
+  scrollbar-width: none;
+
+  &::-webkit-scrollbar { display: none; }
+}
+
+#sheet-body {
+  position: relative;
+
+  // iPhone の下のバーの分だけ、画像の下の色でうめる
+  &::after {
+    content: "";
+    display: block;
+    height: env(safe-area-inset-bottom, 0px);
+    background: $sheet-bottom;
+  }
+}
+
+.spot {
+  display: block;
+  width: 100%;
+  height: auto;
+
+  &[hidden] { display: none; }
+}
+
+// 上のバー：下へ引っぱると閉じる
+#sheet-handle {
+  position: absolute;
+  left: 18%;
+  right: 18%;
+  top: 0;
+  height: 48px;
+  cursor: grab;
+  touch-action: none;
+}
+
+// 画像の×ボタンに重ねた透明ボタン
+#sheet-close {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 18%;
+  aspect-ratio: 1;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+
+  &:focus-visible {
+    outline: 2px solid #fff;
+    outline-offset: -6px;
+    border-radius: 50%;
+  }
+}
+
+// ---------- 動きを減らす設定の人向け ----------
+@media (prefers-reduced-motion: reduce) {
+  #handle { animation: none; }
+}
